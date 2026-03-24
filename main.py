@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-FIREFLY-DEAUTH Wireless Attack TUI v1.3.0 (Ultimate Flow)
+FIREFLY-DEAUTH Wireless Attack TUI v1.0.0 (Ultimate Flow)
 Main Entry Point
 """
 

@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "firefly-deauth-tui"
+version = "1.0.0"
+description = "Linux TUI for authorized Wi-Fi testing: monitor mode, AP scan, handshake capture, WPA cracking (Aircrack-ng / Hashcat)."
+readme = "README.md"
+requires-python = ">=3.10"
+keywords = ["wifi", "wireless", "security", "tui", "rich", "textual", "penetration-testing"]
+classifiers = [
+    "Environment :: Console",
+    "Intended Audience :: Information Technology",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Security",
+]
+dependencies = [
+    "rich>=13.0",
+    "textual>=0.50.0,<0.51",
+]
+
+[project.urls]
+Homepage = "https://github.com/callmeATHUL/firefly-deauth"
+Repository = "https://github.com/callmeATHUL/firefly-deauth"
+Issues = "https://github.com/callmeATHUL/firefly-deauth/issues"
+
+# Repository is run as a flat script tree from the project root (no importable package wheel yet).
+
+[tool.setuptools]
+packages = []

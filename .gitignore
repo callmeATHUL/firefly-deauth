@@ -1,5 +1,6 @@
 # Ignore Markdown files as requested
 *.md
+!README.md
 .agents/
 .agent/
 _agents/
@@ -15,3 +16,8 @@ __pycache__/
 firefly-captures/
 firefly-wordlists/
 /tmp/firefly_*
+
+# Build artifacts
+*.egg-info/
+dist/
+build/

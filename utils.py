@@ -8,7 +8,7 @@ from rich.panel import Panel
 
 console = Console()
 
-VERSION = "1.3.0"
+VERSION = "1.0.0"
 CAPTURE_DIR = os.path.expanduser("~/firefly-captures")
 os.makedirs(CAPTURE_DIR, exist_ok=True)
 
@@ -77,8 +77,9 @@ def check_root(log_func=None):
     if log_func is None:
         log_func = console.print
     if os.geteuid() != 0:
-        log_func(Panel("[bold red]Must run as root (sudo)[/bold red]"))
-        sys.exit(1)
+        log_func(Panel("[bold red]ERROR: Must run as root (sudo) to use this tool.[/bold red]"))
+        return False
+    return True
 
 def get_primary_wireless_interface(log_func=None):
     if log_func is None:

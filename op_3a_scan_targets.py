@@ -5,50 +5,64 @@ import glob
 import time
 import subprocess
 import json
-from rich.console import Console
+# from rich.console import Console # No longer directly using rich.console here for prints
 from rich.panel import Panel
-from rich.table import Table
-from utils import run, check_root, is_monitor_active, console
+# from rich.table import Table # Table generation will be in Textual app
+from utils import run, check_root, is_monitor_active, console # Still import console for fallback log_func
 
-def get_monitor_interface():
-    retcode, out, _ = run(["iw", "dev"], suppress_errors=True)
+def get_monitor_interface(log_func=None):
+    if log_func is None:
+        log_func = console.print
+    retcode, out, _ = run(["iw", "dev"], suppress_errors=True, log_func=log_func)
     if retcode == 0:
         for line in out.splitlines():
             if "Interface" in line:
                 iface = line.split()[1]
-                if iface.endswith('mon') or is_monitor_active(iface):
+                # is_monitor_active also needs log_func if it calls run
+                if iface.endswith('mon') or is_monitor_active(iface, log_func=log_func):
                     return iface
     return None
 
-def scan_for_targets(monitor_interface, duration=30):
-    if not is_monitor_active(monitor_interface):
-        console.print(f"[red]Monitor mode is not active on {monitor_interface}. Enable it first.[/red]")
+def scan_for_targets(monitor_interface, duration=30, log_func=None, update_status_func=None):
+    if log_func is None:
+        log_func = console.print
+    if update_status_func is None:
+        update_status_func = log_func # Fallback to logging if no specific status update func
+
+    if not is_monitor_active(monitor_interface, log_func=log_func):
+        log_func(f"[red]Monitor mode is not active on {monitor_interface}. Enable it first.[/red]")
         return []
 
-    console.print(f"[cyan]Scanning for targets on {monitor_interface} for {duration}s...[/cyan]")
+    log_func(f"[cyan]Scanning for targets on {monitor_interface} for {duration}s...[/cyan]")
     temp_prefix = os.path.join("/tmp", f"firefly_scan_{int(time.time())}")
     temp_csv_file = f"{temp_prefix}-01.csv"
     
-    # Clean up
+    # Clean up old files
     for f in glob.glob(f"{temp_prefix}*"):
         os.remove(f)
 
     # Launch airodump-ng
+    # Redirect stdout/stderr to files to prevent blocking
+    stdout_file = open(f"{temp_prefix}.stdout", "w")
+    stderr_file = open(f"{temp_prefix}.stderr", "w")
+
     scan_proc = subprocess.Popen([
         "airodump-ng", "--band", "abg", "--write", temp_prefix, 
         "--output-format", "csv", monitor_interface
-    ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    ], stdout=stdout_file, stderr=stderr_file)
 
-    with console.status(f"[bold green]Scanning Access Points ({duration}s remaining)...[/bold green]", spinner="dots") as status:
-        try:
-            for i in range(duration, 0, -1):
-                status.update(f"[bold green]Scanning Access Points ({i}s remaining)...[/bold green]")
-                time.sleep(1)
-        except KeyboardInterrupt:
-            console.print("\n[yellow]Scan interrupted.[/yellow]")
-        finally:
-            scan_proc.terminate()
-            scan_proc.wait()
+    try:
+        for i in range(duration, 0, -1):
+            update_status_func(f"[bold green]Scanning Access Points ({i}s remaining)...[/bold green]")
+            time.sleep(1)
+    except KeyboardInterrupt:
+        log_func("\n[yellow]Scan interrupted.[/yellow]")
+    finally:
+        scan_proc.terminate()
+        scan_proc.wait()
+        stdout_file.close()
+        stderr_file.close()
+
 
     targets = []
     if os.path.exists(temp_csv_file):
@@ -73,7 +87,12 @@ def scan_for_targets(monitor_interface, duration=30):
                                         "channel": channel,
                                         "power": power,
                                     })
-                            except: continue
+                            except IndexError: # Handle cases where line might be malformed
+                                log_func(f"[yellow]Skipping malformed CSV line: {line}[/yellow]")
+                                continue
+                            except ValueError: # Handle cases where channel or power are not integers
+                                log_func(f"[yellow]Skipping CSV line with invalid numbers: {line}[/yellow]")
+                                continue
 
         # Sort by power
         targets = sorted(targets, key=lambda x: x['power'], reverse=True)
@@ -84,38 +103,27 @@ def scan_for_targets(monitor_interface, duration=30):
         # Clean up
         for f in glob.glob(f"{temp_prefix}*"):
             os.remove(f)
+        # Also clean up the stdout/stderr files
+        if os.path.exists(f"{temp_prefix}.stdout"):
+            os.remove(f"{temp_prefix}.stdout")
+        if os.path.exists(f"{temp_prefix}.stderr"):
+            os.remove(f"{temp_prefix}.stderr")
+
     return targets
 
 def main():
-    check_root()
-    mon = get_monitor_interface()
+    check_root(log_func=console.print) # Pass console.print for standalone execution
+    mon = get_monitor_interface(log_func=console.print) # Pass console.print
     if not mon:
         console.print("[red]No monitor interface detected.[/red]")
         sys.exit(1)
     
-    targets = scan_for_targets(mon)
+    targets = scan_for_targets(mon, log_func=console.print) # Pass console.print
     if not targets:
         console.print("[red]No targets found. Check your hardware or signal.[/red]")
     else:
-        table = Table(title="Discovered Access Points", header_style="bold magenta")
-        table.add_column("No.", justify="right", style="cyan")
-        table.add_column("ESSID", style="green")
-        table.add_column("BSSID", style="white")
-        table.add_column("Ch", justify="center", style="yellow")
-        table.add_column("PWR", justify="center")
-
-        for i, ap in enumerate(targets):
-            pwr_color = "green" if ap['power'] > -60 else "yellow" if ap['power'] > -75 else "red"
-            table.add_row(
-                str(i+1), 
-                ap['essid'], 
-                ap['bssid'], 
-                str(ap['channel']), 
-                f"[{pwr_color}]{ap['power']}[/{pwr_color}]"
-            )
-        
-        console.print(table)
-        console.print(f"\n[bold green]Success![/bold green] Found {len(targets)} targets. Run Option 3 to start capture.")
+        # Table generation will be handled by Textual app
+        console.print(Panel(f"[bold green]Success![/bold green] Found {len(targets)} targets."))
 
 if __name__ == "__main__":
     main()

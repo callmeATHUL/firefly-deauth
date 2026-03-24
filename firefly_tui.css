@@ -1,0 +1,38 @@
+#app-grid {
+    grid-size: 1 2; /* One row, two columns */
+    grid-columns: 1fr 2fr; /* Status panel takes 1 part, log takes 2 parts */
+    grid-rows: 1fr;
+    height: 1fr;
+}
+
+#status-panel {
+    background: $surface;
+    border: solid $accent;
+    padding: 1;
+    height: 100%;
+}
+
+#interface-status {
+    height: auto;
+    width: auto;
+    padding: 0 1;
+    margin-bottom: 1;
+    border: none;
+    background: $surface;
+}
+
+#toggle-monitor-button {
+    width: auto;
+    margin-bottom: 1;
+}
+
+#scan-hint {
+    margin-top: 1;
+}
+
+#output-log {
+    border: solid $primary;
+    background: $surface;
+    overflow-y: scroll;
+    padding: 1;
+}

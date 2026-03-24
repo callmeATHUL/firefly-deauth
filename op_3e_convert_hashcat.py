@@ -35,24 +35,25 @@ def main():
         sys.exit(1)
 
     hc_final = cap.replace(".cap", ".hc22000")
-    hccapx = cap.replace(".cap", ".hccapx")
     
     console.print(Panel(f"[bold cyan]Conversion Phase[/bold cyan]\nInput: {os.path.basename(cap)}"))
     
     # Try Method 1: hcxpcapngtool (Standard for 22000 mode)
     retcode, _, _ = run(["hcxpcapngtool", "-o", hc_final, cap], suppress_errors=True)
-    if retcode == 0:
+    if retcode == 0 and os.path.exists(hc_final) and os.path.getsize(hc_final) > 0:
         console.print(Panel(f"[bold green]Method 1 (hcxtools) Successful![/bold green]\nFile: {hc_final}"))
         final_file = hc_final
     else:
         # Try Method 2: aircrack-ng (Legacy/Fallback)
-        console.print("[yellow]hcxtools (hcxpcapngtool) missing. Trying aircrack-ng...[/yellow]")
-        retcode, _, _ = run(["aircrack-ng", "-j", hccapx, cap], suppress_errors=True)
-        if retcode == 0:
-             console.print(Panel(f"[bold green]Method 2 (aircrack-ng) Successful![/bold green]\nFile: {hccapx}"))
-             final_file = hccapx
+        console.print("[yellow]hcxtools (hcxpcapngtool) failed or missing. Trying aircrack-ng...[/yellow]")
+        hccapx_prefix = cap.replace(".cap", "")
+        hccapx_final = cap.replace(".cap", ".hccapx")
+        retcode, _, _ = run(["aircrack-ng", "-j", hccapx_prefix, cap], suppress_errors=True)
+        if retcode == 0 and os.path.exists(hccapx_final) and os.path.getsize(hccapx_final) > 0:
+             console.print(Panel(f"[bold green]Method 2 (aircrack-ng) Successful![/bold green]\nFile: {hccapx_final}"))
+             final_file = hccapx_final
         else:
-             console.print(Panel("[bold red]All conversion methods failed.[/bold red]\nPlease install hcxtools using: [bold]sudo pacman -S hcxtools[/bold]"))
+             console.print(Panel("[bold red]All conversion methods failed.[/bold red]\nPlease install hcxtools (preferred) or aircrack-ng."))
              return
 
     # Success! Save to session

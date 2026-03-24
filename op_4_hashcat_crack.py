@@ -39,8 +39,15 @@ def main():
         choice = IntPrompt.ask("Choice", choices=[str(i+1) for i in range(len(hc_files))])
         hc = hc_files[int(choice)-1]
     
-    # Mode detection: WPA/WPA2 is mode 22000 in Hashcat 6.0+
-    mode = "22000"
+    # Mode detection based on file extension
+    if hc.endswith(".hc22000"):
+        mode = "22000"
+    elif hc.endswith(".hccapx"):
+        mode = "2500"
+    else:
+        console.print(f"[bold red]Unsupported hash file format: {os.path.basename(hc)}[/bold red]")
+        console.print("[yellow]Only .hc22000 (recommended) and .hccapx files are supported.[/yellow]")
+        sys.exit(1)
 
     # Search for all possible wordlists
     wordlist_paths = [WORDLIST_DIR, "/usr/share/wordlists", os.path.expanduser("~")]

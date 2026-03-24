@@ -1,0 +1,17 @@
+# Ignore Markdown files as requested
+*.md
+.agents/
+.agent/
+_agents/
+_agent/
+.gemini/
+
+# Ignore Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Ignore captures
+firefly-captures/
+firefly-wordlists/
+/tmp/firefly_*

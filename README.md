@@ -44,7 +44,7 @@ sudo apt-get install iw python3-rich aircrack-ng hcxdumptool hashcat
 ## Quick start
 
 ```bash
-cd /path/to/firefly-deauth
+cd /path/to/firefly-wifi-sniffer
 pip install -r requirements.txt   # or use a venv first
 
 # Rich CLI (full menu)
@@ -64,4 +64,4 @@ This software is for **authorized security testing**, **lab use**, and **educati
 
 ## Repository
 
-Upstream: [github.com/callmeATHUL/firefly-deauth](https://github.com/callmeATHUL/firefly-deauth)
+Upstream: [github.com/callmeATHUL/firefly-wifi-sniffer](https://github.com/callmeATHUL/firefly-wifi-sniffer)

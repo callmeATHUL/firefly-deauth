@@ -41,7 +41,6 @@ def restore_managed_mode(interface, monitor_interface=None, log_func=None):
     run(["ip", "link", "set", interface, "up"], suppress_errors=True, log_func=log_func)
     
     # Restart any detected network manager (iwd or NM)
-    from utils import restart_network_manager
     restart_network_manager(log_func=log_func)
     run(["systemctl", "start", "wpa_supplicant"], suppress_errors=True, log_func=log_func)
     

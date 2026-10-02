@@ -25,9 +25,9 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/callmeATHUL/firefly-deauth"
-Repository = "https://github.com/callmeATHUL/firefly-deauth"
-Issues = "https://github.com/callmeATHUL/firefly-deauth/issues"
+Homepage = "https://github.com/callmeATHUL/firefly-wifi-sniffer"
+Repository = "https://github.com/callmeATHUL/firefly-wifi-sniffer"
+Issues = "https://github.com/callmeATHUL/firefly-wifi-sniffer/issues"
 
 # Repository is run as a flat script tree from the project root (no importable package wheel yet).
 
